@@ -31,7 +31,7 @@ The backup server (`pbs`) is where every Proxmox node backs up its guests. It ke
 
 A node that is misconfigured or rebuilt can't shorten retention, because it isn't the one doing it.
 
-**A real certificate, checked by hostname.** The backup server has a Let's Encrypt certificate, requested by DNS challenge and renewed automatically. The nodes connect to it by name, with no pinned fingerprint, so the certificate is checked against the public authorities. The alternative is a pinned fingerprint, which changes at every renewal and silently breaks every backup the day after. That is the failure the audit exists to catch: see [verification.md](verification.md).
+**A real certificate, checked by hostname.** The backup server has a Let's Encrypt certificate, requested by DNS challenge and renewed automatically ([renew-and-reload](https://github.com/zacharyrichter/renew-and-reload) covers how, and checks what the server actually serves). The nodes connect to it by name, with no pinned fingerprint, so the certificate is checked against the public authorities. The alternative is a pinned fingerprint, which changes at every renewal and silently breaks every backup the day after. That is the failure the audit exists to catch: see [verification.md](verification.md).
 
 **No root account.** `root@pam` on the backup server has no permissions and is disabled. An administrator account holds the `Admin` role.
 
