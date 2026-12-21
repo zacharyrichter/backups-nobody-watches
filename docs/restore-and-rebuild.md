@@ -25,14 +25,12 @@ The server's settings are listed in [design.md](design.md) and in the tables her
 
 ## Rebuild a node
 
-1. Set the BIOS to the standard settings.
-2. Install Proxmox VE with the node's address and bridge layout, and turn Energy-Efficient Ethernet off on the NIC.
-3. Bring it to the fleet standard: the SSH certificate, the CIS baseline, the base standard, then the Proxmox standard for that node.
-4. Order its ACME certificate with the DNS plugin.
-5. Re-add the local data storage where the node has one, and the backup server's storage as in *Add a node*, with no fingerprint.
-6. Recreate the notification target and default matcher, disable the mail target, and configure the UPS client.
-7. Restore the node's guests from the backup server, and recreate its backup jobs.
-8. Install the monitoring agents, then run every check in [verification.md](verification.md).
+The full procedure, and the reasoning behind it, is in [rebuilt-not-replaced](https://github.com/zacharyrichter/rebuilt-not-replaced). The parts that touch backups:
+
+1. **Before the outage:** shut the guests down, back them up, and verify the new snapshots on the backup server.
+2. **Install and bootstrap** the node, then run the playbooks. The node playbook adds the backup server's storage (by hostname, no fingerprint) and recreates the node's backup jobs under their old IDs, so the audit's list of `stop` jobs stays valid.
+3. **Restore the node's guests** from the backup server to the node's local storage, check each restored config, and start them in their boot order.
+4. Run every check in [verification.md](verification.md), then a test run of one of the node's backup jobs.
 
 ## When something fails
 
