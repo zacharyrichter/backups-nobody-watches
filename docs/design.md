@@ -6,7 +6,7 @@ The backup server (`pbs`) is where every Proxmox node backs up its guests. It ke
 
 ## Decisions
 
-**Storage on the NAS, the server in a small VM.** The backups need tens of terabytes, which only the NAS array has. Running the backup server as a VM on the NAS and passing the share in over 9p puts the server next to its disks and off the Proxmox nodes it protects. If a node dies, the thing holding its backups is somewhere else entirely.
+**Storage on the NAS, the server in a small VM.** The backups live on the NAS array, which has room to grow that the nodes don't. Running the backup server as a VM on the NAS and passing the share in over 9p puts the server next to its disks and off the Proxmox nodes it protects. If a node dies, the thing holding its backups is somewhere else entirely.
 
 **Its own network.** The backup server is the only host on its own VLAN. The Proxmox nodes and the management host reach its API through the router, and nothing else can. It has no host firewall; the router is the control, as everywhere else in the lab.
 
@@ -24,10 +24,10 @@ The backup server (`pbs`) is where every Proxmox node backs up its guests. It ke
 
 | Prune setting | Value |
 |---|---|
-| Keep last | 3 |
-| Keep daily | 7 |
-| Keep weekly | 4 |
+| Keep weekly | 5 |
 | Keep monthly | 3 |
+
+The rules match the schedule. Every guest is backed up once a week, so `keep-daily` doesn't mean days: seven dailies are seven more weekly backups. The earlier policy (last 3, daily 7, weekly 4, monthly 3) kept about twice the history needed because of that. Five weekly backups cover the longest restore ever needed, about a month, and three monthly ones add a longer tail.
 
 A node that is misconfigured or rebuilt can't shorten retention, because it isn't the one doing it.
 
@@ -55,6 +55,7 @@ The VM also has a few settings worth knowing when rebuilding it:
 
 - **Clock:** the VM's clock is `localtime`, and the server reads its hardware clock as local time to match (`timedatectl set-local-rtc 1`), so it boots with the right time and chrony corrects the rest.
 - **Guest agent:** `qemu-guest-agent` is installed so the NAS can shut the VM down cleanly.
+- **Video:** the virtual graphics card is Virtio, not QXL. The `qxl` driver can freeze the console during shutdown, which hangs a reboot from inside the server.
 - **Watchdog:** an `itco` watchdog resets the VM if it hangs.
 - **Autostart:** it starts with the NAS array.
 

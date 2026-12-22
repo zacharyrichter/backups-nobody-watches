@@ -33,7 +33,7 @@ pve1  pve2  pve3  pve4          four standalone nodes, one weekly job set each
 
 ## The ideas that matter
 
-1. **The storage is next to the disks.** The backups need tens of terabytes, which only the NAS array has. The backup server is a small VM on that NAS with the share passed in over 9p, so the server sits beside its disks and off the nodes it protects.
+1. **The storage is next to the disks.** The backups live on the NAS array, which has room to grow that the nodes don't. The backup server is a small VM on that NAS with the share passed in over 9p, so the server sits beside its disks and off the nodes it protects.
 2. **The nodes can back up, and nothing more.** Every node uses the same API token, whose role on the datastore lets it create and restore its own backups. Retention is decided by the server, never by a node.
 3. **A real certificate, checked by name.** The nodes connect by hostname and check a Let's Encrypt certificate against the public authorities, with no pinned fingerprint. A renewal can't break the backups.
 4. **Databases are stopped, not dumped.** A VM with a database backs up in `stop` mode for a consistent copy, on a schedule outside its busy hours. Everything else uses `snapshot`.

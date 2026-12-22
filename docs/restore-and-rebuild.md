@@ -14,7 +14,7 @@ On the Proxmox node: the guest's **Backup** tab, or the backup server's storage 
 
 The backups are on the NAS share and survive the loss of the server. The server is rebuilt around them.
 
-1. Create the VM on the NAS: the 9p share for the datastore, the backups VLAN, autostart, UEFI. Install Proxmox Backup Server from the ISO with the address from the notes.
+1. Create the VM on the NAS: the 9p share for the datastore, the backups VLAN, autostart, UEFI, Virtio video. Install Proxmox Backup Server from the ISO with the address from the notes.
 2. Bring it to the fleet standard: hardening, the SSH host certificate, the CIS baseline and the base and Proxmox standards, from the new-host procedure.
 3. Add the `/etc/fstab` line and mount the share. Add the datastore **with its existing path**: the server reuses the chunks already there, and the old backups appear.
 4. Recreate the prune job, the garbage-collection schedule and the verify job, the notification target and matcher, the users, tokens and ACLs, and the ACME account and DNS plugin, then order the certificate. A new token means a new secret, so every node's storage entry and the monitoring token need updating.
@@ -39,6 +39,7 @@ The full procedure, and the reasoning behind it, is in [rebuilt-not-replaced](ht
 | Backups fail with a certificate error | A node still pins a fingerprint or uses the server's IP address. Its storage entry must say `server <hostname>` with no `fingerprint` line |
 | The datastore isn't mounted after a boot | `nofail` let the server boot without it. Check the share on the NAS, then `sudo mount /mnt/datastore/pbs` and restart `proxmox-backup-proxy` |
 | The server boots with the wrong time | Check that `RTC in local TZ` is `yes` and the VM's clock is still `localtime`; chrony corrects the rest |
+| The server hangs on a reboot from inside | Force stop the VM on the NAS and start it again. Then check that its video driver is Virtio, not QXL |
 | An update breaks the server | Boot the previous kernel from the boot menu on the NAS's console. The datastore is untouched |
 | The backup server is lost | Rebuild as above. The backups are on the NAS share and survive |
 | A node won't boot after an update | Pick the previous kernel in the boot menu, then pin it with `proxmox-boot-tool kernel pin` until the problem is sorted |
